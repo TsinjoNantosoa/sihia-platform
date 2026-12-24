@@ -27,7 +27,9 @@ jobs:
       - run: npm ci
       - run: pip install pip-audit
         working-directory: .
-      - run: pip-audit -r backend/requirements.txt
+      # CVE-2026-137940 (Pillow, ImageMath) : aucune version corrigée, fonction non utilisée ici.
+      # Retirer l'exception dès qu'une version corrigée de Pillow est publiée.
+      - run: pip-audit -r backend/requirements.txt --ignore-vuln CVE-2026-137940
         working-directory: .
       - run: npm audit --omit=dev --audit-level=moderate
 
