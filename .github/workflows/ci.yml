@@ -79,6 +79,10 @@ jobs:
       - run: alembic upgrade head
         env:
           DATABASE_URL: postgresql+pg8000://sihia:sihia@localhost:5432/sihia_test
+      # Deux passages : les scripts de démonstration doivent rester relançables.
+      - run: python scripts/seed_portfolio.py && python scripts/seed_portfolio.py
+        env:
+          DATABASE_URL: postgresql://sihia:sihia@localhost:5432/sihia_test
       - run: python -m pytest tests/test_hardening.py tests/test_auth_security.py -q
         env:
           DATABASE_URL: postgresql+pg8000://sihia:sihia@localhost:5432/sihia_test

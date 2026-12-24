@@ -159,9 +159,10 @@ def _seed_demo_clinical_data(conn) -> None:
         appt_id = f"a-demo-{offset}"
         conn.execute(
             """
-            INSERT OR IGNORE INTO appointments
+            INSERT INTO appointments
                 (id, patient_id, patient_name, doctor_id, doctor_name, date, duration_min, reason, status)
             VALUES (?,?,?,?,?,?,?,?,?)
+            ON CONFLICT DO NOTHING
             """,
             (
                 appt_id,
