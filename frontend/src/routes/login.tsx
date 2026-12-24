@@ -88,7 +88,7 @@ function LoginPage() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   className="w-full bg-transparent text-sm focus:outline-none"
-                  placeholder="nom@etablissement.com"
+                  placeholder={t("common.emailPlaceholder")}
                 />
               </div>
             </div>

@@ -509,7 +509,7 @@ function NewPatientDialog({
       <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-2xl">
         <DialogHeader>
           <DialogTitle>{t("patients.new")}</DialogTitle>
-          <DialogDescription>Renseignez les informations principales du patient.</DialogDescription>
+          <DialogDescription>{t("patients.new.desc")}</DialogDescription>
         </DialogHeader>
         <div className="grid grid-cols-1 gap-4 py-2 sm:grid-cols-2">
           {field("firstName", t("patients.form.firstName"))}
@@ -547,7 +547,10 @@ function NewPatientDialog({
           </div>
           {field("insurance", t("patients.form.insurance"))}
           <div className="sm:col-span-2">
-            {field("allergies", t("patients.form.allergies") + " (séparées par virgule)")}
+            {field(
+              "allergies",
+              `${t("patients.form.allergies")} ${t("patients.form.commaSeparated")}`,
+            )}
           </div>
         </div>
         <DialogFooter>

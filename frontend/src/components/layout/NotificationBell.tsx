@@ -6,7 +6,7 @@ import { ArrowRight, Bell, CheckCheck } from "lucide-react";
 import { notificationsService } from "@/lib/api/services";
 import type { NotificationItem } from "@/lib/api/types";
 import { useT } from "@/lib/i18n/store";
-import { getAlertDestination } from "@/lib/notifications/alertActions";
+import { getAlertDestination, getAlertText } from "@/lib/notifications/alertActions";
 import { cn } from "@/lib/utils";
 import {
   DropdownMenu,
@@ -104,7 +104,8 @@ export function NotificationBell() {
           ) : (
             <ul className="divide-y divide-border">
               {items.slice(0, 8).map((a) => {
-                const destination = getAlertDestination(a);
+                const destination = getAlertDestination(a, t);
+                const text = getAlertText(a, t);
                 const content = (
                   <>
                     <div className={cn("mt-1.5 size-2 shrink-0 rounded-full", levelDot(a.level))} />
@@ -116,17 +117,17 @@ export function NotificationBell() {
                             a.level === "critical" ? "text-destructive" : "text-foreground",
                           )}
                         >
-                          {a.title}
+                          {text.title}
                         </p>
                         {!a.read ? (
                           <span className="mt-1 size-1.5 shrink-0 rounded-full bg-primary" />
                         ) : null}
                       </div>
                       <p className="mt-0.5 line-clamp-2 text-xs text-muted-foreground">
-                        {a.description}
+                        {text.description}
                       </p>
                       <div className="mt-1.5 flex flex-wrap items-center gap-2 text-[10px] uppercase tracking-wide text-muted-foreground">
-                        <span>{a.area}</span>
+                        <span>{text.area}</span>
                         <span aria-hidden>·</span>
                         <span className="normal-case tracking-normal">
                           {formatAlertTime(a.createdAt)}
@@ -154,7 +155,7 @@ export function NotificationBell() {
                         href={destination.href}
                         onClick={() => handleAlertOpen(a)}
                         className="flex gap-3 px-3 py-3 outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary"
-                        aria-label={`${a.title} — ${destination.label}`}
+                        aria-label={`${text.title} — ${destination.label}`}
                       >
                         {content}
                       </a>

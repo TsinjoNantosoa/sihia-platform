@@ -69,16 +69,14 @@ function SettingsPage() {
   };
 
   const handleLogoutAll = async () => {
-    const confirmed = window.confirm(
-      "Cette action va déconnecter tous vos appareils. Voulez-vous continuer ?",
-    );
+    const confirmed = window.confirm(t("settings.logoutAll.confirm"));
     if (!confirmed) return;
 
     try {
       await authService.logoutAll();
-      toast.success("Toutes les sessions ont été révoquées");
+      toast.success(t("settings.logoutAll.done"));
     } catch {
-      toast.error("Impossible de révoquer toutes les sessions");
+      toast.error(t("settings.logoutAll.failed"));
     } finally {
       logout();
       navigate({ to: "/login" });
@@ -118,19 +116,22 @@ function SettingsPage() {
 
       <Section icon={<User className="size-4" />} title={t("settings.profile")}>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <Field label="Nom" value={user?.name ?? "—"} />
-          <Field label="Email" value={user?.email ?? "—"} />
-          <Field label="Rôle" value={user?.role ?? "—"} />
-          <Field label="Établissement" value={user?.facility ?? "—"} />
+          <Field label={t("settings.field.name")} value={user?.name ?? "—"} />
+          <Field label={t("settings.field.email")} value={user?.email ?? "—"} />
+          <Field label={t("settings.field.role")} value={user?.role ?? "—"} />
+          <Field label={t("settings.field.facility")} value={user?.facility ?? "—"} />
         </div>
       </Section>
 
       <Section icon={<Building className="size-4" />} title={t("settings.facility")}>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <Field label="Nom" value="Hôpital Central" />
-          <Field label="Capacité" value="320 lits" />
-          <Field label="Services" value="12" />
-          <Field label="Personnel" value="284" />
+          <Field label={t("settings.field.name")} value="Hôpital Central" />
+          <Field
+            label={t("settings.field.capacity")}
+            value={t("settings.field.beds", { count: 320 })}
+          />
+          <Field label={t("settings.field.departments")} value="12" />
+          <Field label={t("settings.field.staff")} value="284" />
         </div>
       </Section>
 
@@ -201,14 +202,14 @@ function SettingsPage() {
             className="inline-flex items-center gap-2 rounded-lg border border-border bg-card px-4 py-2 text-sm font-medium hover:bg-muted"
           >
             <LogOut className="size-4" />
-            Déconnecter cet appareil
+            {t("settings.logoutCurrent")}
           </button>
           <button
             onClick={handleLogoutAll}
             className="inline-flex items-center gap-2 rounded-lg border border-destructive/30 bg-destructive/10 px-4 py-2 text-sm font-medium text-destructive hover:bg-destructive/20"
           >
             <Shield className="size-4" />
-            Déconnecter tous les appareils
+            {t("settings.logoutAll")}
           </button>
         </div>
       </Section>

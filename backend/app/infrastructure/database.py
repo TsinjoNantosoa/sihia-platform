@@ -13,10 +13,17 @@ from app.core.config import settings
 
 _engine: Engine | None = None
 
+# Pilote installé par requirements.txt. SQLAlchemy 2.1 choisit psycopg (v3) quand l'URL
+# n'en précise aucun, et ne reconnaît pas le schéma court « postgres:// ».
+_POSTGRES_DRIVER_SCHEME = "postgresql+psycopg2://"
+
 
 def sqlalchemy_url() -> str:
     raw = settings.database_url.strip()
-    if raw.startswith(("sqlite://", "postgresql://", "postgres://", "postgresql+")):
+    for scheme in ("postgresql://", "postgres://"):
+        if raw.startswith(scheme):
+            return _POSTGRES_DRIVER_SCHEME + raw[len(scheme) :]
+    if raw.startswith(("sqlite://", "postgresql+")):
         return raw
     db_path = Path(raw)
     if not db_path.is_absolute():
@@ -26,8 +33,7 @@ def sqlalchemy_url() -> str:
 
 
 def is_postgresql() -> bool:
-    url = sqlalchemy_url()
-    return url.startswith("postgresql") or url.startswith("postgres://")
+    return sqlalchemy_url().startswith("postgresql")
 
 
 def reset_engine() -> None:

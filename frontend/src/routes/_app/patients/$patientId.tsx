@@ -66,10 +66,10 @@ function PatientDetailPage() {
       patientsService.addVisit(patientId, visit),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["patient-history", patientId] });
-      toast.success("Visite ajoutée avec succès");
+      toast.success(t("patients.visit.added"));
       setShowAddVisit(false);
     },
-    onError: () => toast.error("Erreur lors de l'ajout de la visite"),
+    onError: () => toast.error(t("patients.visit.addFailed")),
   });
 
   if (isLoading) return <LoadingState />;
@@ -77,7 +77,7 @@ function PatientDetailPage() {
   if (!data)
     return (
       <div className="rounded-2xl border border-border bg-card p-12 text-center">
-        <p className="text-sm text-muted-foreground">Patient introuvable</p>
+        <p className="text-sm text-muted-foreground">{t("patients.notFound")}</p>
         <Link to="/patients" className="mt-4 inline-block text-sm font-semibold text-primary">
           ← {t("common.back")}
         </Link>
@@ -121,7 +121,8 @@ function PatientDetailPage() {
           </div>
           <p className="mt-1 font-mono text-xs text-muted-foreground">{data.recordNumber}</p>
           <p className="mt-2 text-sm text-muted-foreground">
-            {age} ans · {t(`patients.gender.${data.gender.toLowerCase()}`)} · {data.bloodType}
+            {t("patients.age", { age })} · {t(`patients.gender.${data.gender.toLowerCase()}`)} ·{" "}
+            {data.bloodType}
           </p>
         </div>
         <PermissionGuard permission="patients:update">
@@ -131,7 +132,7 @@ function PatientDetailPage() {
             className="inline-flex items-center gap-2 rounded-lg border border-border bg-card px-3 py-2 text-sm font-medium hover:bg-muted"
           >
             <Pencil className="size-4" />
-            Modifier le dossier
+            {t("patients.edit")}
           </button>
         </PermissionGuard>
       </div>
@@ -150,7 +151,11 @@ function PatientDetailPage() {
             value={data.phone}
           />
           {data.email ? (
-            <Item icon={<Mail className="size-4" />} label="Email" value={data.email} />
+            <Item
+              icon={<Mail className="size-4" />}
+              label={t("patients.form.email")}
+              value={data.email}
+            />
           ) : null}
           <Item
             icon={<MapPin className="size-4" />}
@@ -171,7 +176,9 @@ function PatientDetailPage() {
             </span>
             <div className="flex flex-wrap gap-1.5">
               {data.allergies.length === 0 ? (
-                <span className="text-sm text-muted-foreground">Aucune connue</span>
+                <span className="text-sm text-muted-foreground">
+                  {t("patients.detail.noAllergies")}
+                </span>
               ) : (
                 data.allergies.map((a: string) => (
                   <StatusBadge key={a} tone="warning">
@@ -221,7 +228,7 @@ function PatientDetailPage() {
               onClick={() => setShowAddVisit(true)}
               className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground hover:bg-primary/90"
             >
-              <Plus className="size-3.5" /> Ajouter une visite
+              <Plus className="size-3.5" /> {t("patients.visit.add")}
             </button>
           </PermissionGuard>
         </div>
@@ -232,7 +239,7 @@ function PatientDetailPage() {
           </div>
         ) : !history || history.length === 0 ? (
           <div className="p-8 text-center text-sm text-muted-foreground">
-            Aucun antécédent enregistré
+            {t("patients.detail.noHistory")}
           </div>
         ) : (
           <div className="divide-y divide-border">
@@ -262,7 +269,8 @@ function PatientDetailPage() {
                     <p className="mt-2 text-sm">{v.diagnosis}</p>
                     {v.treatment && (
                       <p className="mt-1 text-xs text-muted-foreground">
-                        <span className="font-medium">Traitement :</span> {v.treatment}
+                        <span className="font-medium">{t("patients.visit.treatmentLabel")}</span>{" "}
+                        {v.treatment}
                       </p>
                     )}
                     {v.notes && (
@@ -310,6 +318,7 @@ function EditPatientDialog({
   patient: Patient;
   onSaved: () => void;
 }) {
+  const t = useT();
   const [form, setForm] = useState({
     firstName: patient.firstName,
     lastName: patient.lastName,
@@ -349,23 +358,23 @@ function EditPatientDialog({
         emergencyContact: form.emergencyContact.trim() || null,
       }),
     onSuccess: () => {
-      toast.success("Dossier patient mis à jour");
+      toast.success(t("patients.edit.saved"));
       onSaved();
       onOpenChange(false);
     },
-    onError: () => toast.error("Échec de la mise à jour"),
+    onError: () => toast.error(t("common.updateFailed")),
   });
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>Modifier le dossier</DialogTitle>
+          <DialogTitle>{t("patients.edit")}</DialogTitle>
           <DialogDescription>{patient.recordNumber}</DialogDescription>
         </DialogHeader>
         <div className="grid grid-cols-1 gap-3 py-2 sm:grid-cols-2">
           <label className="flex flex-col gap-1 text-xs font-medium">
-            Prénom
+            {t("patients.form.firstName")}
             <input
               value={form.firstName}
               onChange={(e) => setForm((f) => ({ ...f, firstName: e.target.value }))}
@@ -373,7 +382,7 @@ function EditPatientDialog({
             />
           </label>
           <label className="flex flex-col gap-1 text-xs font-medium">
-            Nom
+            {t("patients.form.lastName")}
             <input
               value={form.lastName}
               onChange={(e) => setForm((f) => ({ ...f, lastName: e.target.value }))}
@@ -381,7 +390,7 @@ function EditPatientDialog({
             />
           </label>
           <label className="flex flex-col gap-1 text-xs font-medium">
-            Date de naissance
+            {t("patients.form.dob")}
             <input
               type="date"
               value={form.dob}
@@ -390,7 +399,7 @@ function EditPatientDialog({
             />
           </label>
           <label className="flex flex-col gap-1 text-xs font-medium">
-            Statut
+            {t("common.status")}
             <select
               value={form.status}
               onChange={(e) =>
@@ -398,13 +407,13 @@ function EditPatientDialog({
               }
               className="rounded-lg border border-border px-3 py-2 text-sm"
             >
-              <option value="active">Actif</option>
-              <option value="inactive">Inactif</option>
-              <option value="admitted">Hospitalisé</option>
+              <option value="active">{t("patients.status.active")}</option>
+              <option value="inactive">{t("patients.status.inactive")}</option>
+              <option value="admitted">{t("patients.status.admitted")}</option>
             </select>
           </label>
           <label className="sm:col-span-2 flex flex-col gap-1 text-xs font-medium">
-            Téléphone
+            {t("patients.form.phone")}
             <input
               value={form.phone}
               onChange={(e) => setForm((f) => ({ ...f, phone: e.target.value }))}
@@ -412,7 +421,7 @@ function EditPatientDialog({
             />
           </label>
           <label className="sm:col-span-2 flex flex-col gap-1 text-xs font-medium">
-            Adresse
+            {t("patients.form.address")}
             <input
               value={form.address}
               onChange={(e) => setForm((f) => ({ ...f, address: e.target.value }))}
@@ -420,7 +429,7 @@ function EditPatientDialog({
             />
           </label>
           <label className="sm:col-span-2 flex flex-col gap-1 text-xs font-medium">
-            Allergies (séparées par des virgules)
+            {t("patients.form.allergies")} {t("patients.form.commaSeparated")}
             <input
               value={form.allergies}
               onChange={(e) => setForm((f) => ({ ...f, allergies: e.target.value }))}
@@ -428,7 +437,7 @@ function EditPatientDialog({
             />
           </label>
           <label className="sm:col-span-2 flex flex-col gap-1 text-xs font-medium">
-            Pathologies chroniques
+            {t("patients.detail.chronic")}
             <input
               value={form.chronicConditions}
               onChange={(e) => setForm((f) => ({ ...f, chronicConditions: e.target.value }))}
@@ -436,7 +445,7 @@ function EditPatientDialog({
             />
           </label>
           <label className="sm:col-span-2 flex flex-col gap-1 text-xs font-medium">
-            Traitements en cours
+            {t("patients.detail.treatments")}
             <input
               value={form.currentTreatments}
               onChange={(e) => setForm((f) => ({ ...f, currentTreatments: e.target.value }))}
@@ -444,7 +453,7 @@ function EditPatientDialog({
             />
           </label>
           <label className="sm:col-span-2 flex flex-col gap-1 text-xs font-medium">
-            Contact d'urgence
+            {t("patients.detail.emergency")}
             <input
               value={form.emergencyContact}
               onChange={(e) => setForm((f) => ({ ...f, emergencyContact: e.target.value }))}
@@ -454,10 +463,10 @@ function EditPatientDialog({
         </div>
         <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)}>
-            Annuler
+            {t("common.cancel")}
           </Button>
           <Button onClick={() => updateMut.mutate()} disabled={updateMut.isPending}>
-            {updateMut.isPending ? "Enregistrement…" : "Enregistrer"}
+            {updateMut.isPending ? t("common.saving") : t("common.save")}
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -484,6 +493,7 @@ function AddVisitDialog({
   }) => void;
   isPending: boolean;
 }) {
+  const t = useT();
   const [form, setForm] = useState({
     date: new Date().toISOString().slice(0, 10),
     reason: "",
@@ -522,11 +532,11 @@ function AddVisitDialog({
 
   const submit = () => {
     const errs: Record<string, string> = {};
-    if (!form.date) errs.date = "Requis";
-    if (!form.reason) errs.reason = "Requis";
-    if (!form.doctorName) errs.doctorName = "Requis";
-    if (!form.specialty) errs.specialty = "Requis";
-    if (!form.diagnosis) errs.diagnosis = "Requis";
+    if (!form.date) errs.date = t("patients.validation.required");
+    if (!form.reason) errs.reason = t("patients.validation.required");
+    if (!form.doctorName) errs.doctorName = t("patients.validation.required");
+    if (!form.specialty) errs.specialty = t("patients.validation.required");
+    if (!form.diagnosis) errs.diagnosis = t("patients.validation.required");
     setErrors(errs);
     if (Object.keys(errs).length) return;
     onSubmit({
@@ -540,26 +550,30 @@ function AddVisitDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>Ajouter une visite médicale</DialogTitle>
-          <DialogDescription>Renseignez les informations de la consultation.</DialogDescription>
+          <DialogTitle>{t("patients.visit.title")}</DialogTitle>
+          <DialogDescription>{t("patients.visit.desc")}</DialogDescription>
         </DialogHeader>
         <div className="grid grid-cols-1 gap-4 py-2 sm:grid-cols-2">
-          {field("date", "Date", true)}
-          {field("reason", "Motif de consultation", true)}
-          {field("doctorName", "Médecin", true)}
-          {field("specialty", "Spécialité", true)}
-          <div className="sm:col-span-2">{field("diagnosis", "Diagnostic", true, true)}</div>
+          {field("date", t("patients.visit.date"), true)}
+          {field("reason", t("patients.visit.reason"), true)}
+          {field("doctorName", t("doctors.col.name"), true)}
+          {field("specialty", t("doctors.col.specialty"), true)}
           <div className="sm:col-span-2">
-            {field("treatment", "Traitement prescrit", false, true)}
+            {field("diagnosis", t("patients.visit.diagnosis"), true, true)}
           </div>
-          <div className="sm:col-span-2">{field("notes", "Notes / Suivi", false, true)}</div>
+          <div className="sm:col-span-2">
+            {field("treatment", t("patients.visit.treatment"), false, true)}
+          </div>
+          <div className="sm:col-span-2">
+            {field("notes", t("patients.visit.notes"), false, true)}
+          </div>
         </div>
         <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)}>
-            Annuler
+            {t("common.cancel")}
           </Button>
           <Button onClick={submit} disabled={isPending}>
-            {isPending ? "Enregistrement…" : "Enregistrer"}
+            {isPending ? t("common.saving") : t("common.save")}
           </Button>
         </DialogFooter>
       </DialogContent>

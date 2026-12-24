@@ -96,8 +96,8 @@ export function PatientDocumentsPanel({ patientId }: { patientId: string }) {
               <div className="min-w-0">
                 <p className="truncate text-sm font-medium">{doc.filename}</p>
                 <p className="text-xs text-muted-foreground">
-                  {doc.category} · {Math.round(doc.sizeBytes / 1024)} Ko ·{" "}
-                  {doc.uploadedAt.slice(0, 16)}
+                  {doc.category} · {t("common.sizeKb", { size: Math.round(doc.sizeBytes / 1024) })}{" "}
+                  · {doc.uploadedAt.slice(0, 16)}
                 </p>
               </div>
               <div className="flex gap-2">

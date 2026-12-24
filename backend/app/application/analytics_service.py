@@ -135,6 +135,7 @@ class AnalyticsService:
         return [
             {
                 "label": labels_fr[m.month - 1],
+                "month": m.strftime("%Y-%m"),
                 "value": counts.get(m.strftime("%Y-%m"), 0) * AVG_REVENUE_PER_APPOINTMENT,
                 "appointments": counts.get(m.strftime("%Y-%m"), 0),
             }
@@ -204,11 +205,12 @@ class AnalyticsService:
                         f"proxy ~{bed_proxy}/{BED_CAPACITY} lits. Anticiper les sorties."
                     ),
                     "area": "Hospitalisation",
+                    "params": {"occupancy": occupancy, "beds": bed_proxy, "capacity": BED_CAPACITY},
                     "createdAt": now,
-                    "action": {"href": "/analytics", "label": "Analyser l'occupation"},
+                    "action": {"code": "analyzeOccupancy", "href": "/analytics", "label": "Analyser l'occupation"},
                     "suggestedActions": [
-                        {"href": "/analytics", "label": "Voir charge & admissions"},
-                        {"href": "/appointments", "label": "Répartir le planning"},
+                        {"code": "viewLoad", "href": "/analytics", "label": "Voir charge & admissions"},
+                        {"code": "balanceSchedule", "href": "/appointments", "label": "Répartir le planning"},
                     ],
                 }
             )
@@ -223,10 +225,11 @@ class AnalyticsService:
                         f"(capacité lits de référence {BED_CAPACITY})."
                     ),
                     "area": "Hospitalisation",
+                    "params": {"occupancy": occupancy, "capacity": BED_CAPACITY},
                     "createdAt": now,
-                    "action": {"href": "/analytics", "label": "Voir les indicateurs"},
+                    "action": {"code": "viewIndicators", "href": "/analytics", "label": "Voir les indicateurs"},
                     "suggestedActions": [
-                        {"href": "/analytics", "label": "Surveiller les indicateurs"},
+                        {"code": "monitorIndicators", "href": "/analytics", "label": "Surveiller les indicateurs"},
                     ],
                 }
             )
@@ -243,11 +246,12 @@ class AnalyticsService:
                         "capacité saturée."
                     ),
                     "area": "Planning",
+                    "params": {"count": today_count, "capacity": DAILY_SLOT_CAPACITY},
                     "createdAt": now,
-                    "action": {"href": "/prediction", "label": "Voir les prévisions"},
+                    "action": {"code": "viewForecast", "href": "/prediction", "label": "Voir les prévisions"},
                     "suggestedActions": [
-                        {"href": "/appointments", "label": "Réorganiser les RDV"},
-                        {"href": "/prediction", "label": "Anticiper les pics"},
+                        {"code": "reorganizeAppointments", "href": "/appointments", "label": "Réorganiser les RDV"},
+                        {"code": "anticipatePeaks", "href": "/prediction", "label": "Anticiper les pics"},
                     ],
                 }
             )
@@ -262,11 +266,16 @@ class AnalyticsService:
                         f"(≥ {int(OVERLOAD_SLOT_RATIO * 100)}%). Renforcer l'accueil."
                     ),
                     "area": "Planning",
+                    "params": {
+                        "count": today_count,
+                        "capacity": DAILY_SLOT_CAPACITY,
+                        "threshold": int(OVERLOAD_SLOT_RATIO * 100),
+                    },
                     "createdAt": now,
-                    "action": {"href": "/appointments", "label": "Ouvrir le planning"},
+                    "action": {"code": "openSchedule", "href": "/appointments", "label": "Ouvrir le planning"},
                     "suggestedActions": [
-                        {"href": "/appointments", "label": "Prioriser les arrivées"},
-                        {"href": "/prediction", "label": "Consulter la prévision"},
+                        {"code": "prioritizeArrivals", "href": "/appointments", "label": "Prioriser les arrivées"},
+                        {"code": "checkForecast", "href": "/prediction", "label": "Consulter la prévision"},
                     ],
                 }
             )
@@ -282,11 +291,12 @@ class AnalyticsService:
                         "Envoyer des rappels ciblés."
                     ),
                     "area": "Rappels",
+                    "params": {"count": noshow_high},
                     "createdAt": now,
-                    "action": {"href": "/prediction", "label": "Liste à rappeler"},
+                    "action": {"code": "reminderList", "href": "/prediction", "label": "Liste à rappeler"},
                     "suggestedActions": [
-                        {"href": "/prediction", "label": "Ouvrir la liste no-show"},
-                        {"href": "/appointments", "label": "Confirmer les RDV"},
+                        {"code": "openNoshowList", "href": "/prediction", "label": "Ouvrir la liste no-show"},
+                        {"code": "confirmAppointmentsShort", "href": "/appointments", "label": "Confirmer les RDV"},
                     ],
                 }
             )
@@ -299,10 +309,11 @@ class AnalyticsService:
                     "title": "File de rendez-vous",
                     "description": f"{pending} rendez-vous planifiés en attente de confirmation.",
                     "area": "Accueil",
+                    "params": {"count": pending},
                     "createdAt": now,
-                    "action": {"href": "/appointments", "label": "Confirmer les rendez-vous"},
+                    "action": {"code": "confirmAppointments", "href": "/appointments", "label": "Confirmer les rendez-vous"},
                     "suggestedActions": [
-                        {"href": "/appointments", "label": "Traiter la file"},
+                        {"code": "processQueue", "href": "/appointments", "label": "Traiter la file"},
                     ],
                 }
             )
@@ -314,8 +325,9 @@ class AnalyticsService:
                     "title": "Rendez-vous à confirmer",
                     "description": f"{pending} rendez-vous encore au statut planifié.",
                     "area": "Accueil",
+                    "params": {"count": pending},
                     "createdAt": now,
-                    "action": {"href": "/appointments", "label": "Voir les rendez-vous"},
+                    "action": {"code": "viewAppointments", "href": "/appointments", "label": "Voir les rendez-vous"},
                 }
             )
 
@@ -327,8 +339,9 @@ class AnalyticsService:
                     "title": "Rendez-vous du jour",
                     "description": f"{today_count} rendez-vous prévus aujourd'hui.",
                     "area": "Planning",
+                    "params": {"count": today_count},
                     "createdAt": now,
-                    "action": {"href": "/appointments", "label": "Ouvrir le planning"},
+                    "action": {"code": "openSchedule", "href": "/appointments", "label": "Ouvrir le planning"},
                 }
             )
 
@@ -340,8 +353,9 @@ class AnalyticsService:
                     "title": "Situation stable",
                     "description": "Aucune alerte critique détectée sur les indicateurs actuels.",
                     "area": "Général",
+                    "params": {},
                     "createdAt": now,
-                    "action": {"href": "/", "label": "Voir le tableau de bord"},
+                    "action": {"code": "viewDashboard", "href": "/", "label": "Voir le tableau de bord"},
                 }
             )
         return alerts

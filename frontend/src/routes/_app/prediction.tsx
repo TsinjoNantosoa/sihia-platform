@@ -22,6 +22,9 @@ import { EmptyState, LoadingState } from "@/components/shared/States";
 import { MlForecastMeta } from "@/components/shared/MlForecastMeta";
 import { MlMetricsPanel } from "@/components/shared/MlMetricsPanel";
 import { formatMlModelLabel, ML_UNAVAILABLE } from "@/lib/ml/format";
+import { lastObservedDate } from "@/lib/ml/today";
+import { translateServerText } from "@/lib/i18n/serverText";
+import { getAlertText } from "@/lib/notifications/alertActions";
 import { hasMeaningfulForecast } from "@/lib/dashboard/kpiHelpers";
 import { requireRoutePermission } from "@/lib/auth/routeGuard";
 import { mlService, alertsService } from "@/lib/api/services";
@@ -70,7 +73,7 @@ function PredictionPage() {
                       : "text-muted-foreground hover:text-foreground"
                   }`}
                 >
-                  {h === "7d" ? "7 jours" : "30 jours"}
+                  {t(`horizon.${h}`)}
                 </button>
               ))}
             </div>
@@ -95,7 +98,7 @@ function PredictionPage() {
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-4">
             <KpiCard
               label={t("prediction.model")}
-              value={formatMlModelLabel(pred.data.model)}
+              value={formatMlModelLabel(pred.data.model, t)}
               icon={<LineChart className="size-4" />}
             />
             <KpiCard
@@ -112,8 +115,8 @@ function PredictionPage() {
               icon={<TrendingUp className="size-4" />}
             />
             <KpiCard
-              label="Horizon"
-              value={`${pred.data.horizon ?? (horizon === "7d" ? 7 : 30)} jours`}
+              label={t("prediction.horizon")}
+              value={t(`horizon.${horizon}`)}
               icon={<Info className="size-4" />}
             />
           </div>
@@ -127,7 +130,7 @@ function PredictionPage() {
           <NoShowRiskPanel />
           {pred.data.drift_score !== undefined ? (
             <div className="rounded-xl border border-border bg-muted/20 px-5 py-2 text-xs text-muted-foreground">
-              Dérive détectée :{" "}
+              {t("prediction.drift")}{" "}
               <strong className={pred.data.drift_score > 0.05 ? "text-warning" : "text-success"}>
                 {(pred.data.drift_score * 100).toFixed(1)}%
               </strong>
@@ -136,7 +139,7 @@ function PredictionPage() {
 
           <div className="rounded-2xl border border-border bg-card p-5 shadow-[var(--shadow-card)]">
             <h2 className="mb-3 text-sm font-semibold">
-              {t("dash.predictionTitle")} — {horizon === "7d" ? "7 jours" : "30 jours"}
+              {t("prediction.chartTitle", { horizon: t(`horizon.${horizon}`) })}
             </h2>
             {!forecastReady ? (
               <EmptyState
@@ -203,15 +206,12 @@ function PredictionPage() {
                       dot={{ r: 2 }}
                     />
                     <ReferenceLine
-                      x={
-                        pred.data.points.find(
-                          (p: { actual?: number; forecast?: number }) => p.actual && !p.forecast,
-                        )?.date
-                      }
+                      x={lastObservedDate(pred.data.points)}
                       stroke="var(--color-border)"
                       strokeDasharray="4 4"
                       label={{
                         value: t("common.today"),
+                        position: "insideTopRight",
                         fontSize: 10,
                         fill: "var(--color-muted-foreground)",
                       }}
@@ -230,7 +230,13 @@ function PredictionPage() {
                 </div>
                 <div className="flex-1">
                   <h3 className="text-sm font-semibold">{t("prediction.recommendation")}</h3>
-                  <p className="mt-1 text-sm text-muted-foreground">{pred.data.recommendation}</p>
+                  <p className="mt-1 text-sm text-muted-foreground">
+                    {translateServerText(
+                      t,
+                      `prediction.recommendation.${pred.data.recommendationCode}`,
+                      pred.data.recommendation,
+                    )}
+                  </p>
                 </div>
               </div>
             </div>
@@ -241,18 +247,23 @@ function PredictionPage() {
               <h2 className="text-sm font-semibold">{t("dash.alertsTitle")}</h2>
             </div>
             <div className="divide-y divide-border">
-              {alerts.data?.map((a) => (
-                <div key={a.id} className="flex gap-3 p-4">
-                  <AlertCircle
-                    className={`mt-0.5 size-4 shrink-0 ${a.level === "critical" ? "text-destructive" : "text-warning"}`}
-                  />
-                  <div className="flex-1">
-                    <div className="text-sm font-semibold">{a.title}</div>
-                    <p className="text-xs text-muted-foreground">{a.description}</p>
-                    <div className="mt-1 text-[10px] uppercase text-muted-foreground">{a.area}</div>
+              {alerts.data?.map((a) => {
+                const text = getAlertText(a, t);
+                return (
+                  <div key={a.id} className="flex gap-3 p-4">
+                    <AlertCircle
+                      className={`mt-0.5 size-4 shrink-0 ${a.level === "critical" ? "text-destructive" : "text-warning"}`}
+                    />
+                    <div className="flex-1">
+                      <div className="text-sm font-semibold">{text.title}</div>
+                      <p className="text-xs text-muted-foreground">{text.description}</p>
+                      <div className="mt-1 text-[10px] uppercase text-muted-foreground">
+                        {text.area}
+                      </div>
+                    </div>
                   </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           </div>
 

@@ -67,28 +67,16 @@ DIAGNOSES = (
 )
 
 
-def _wipe_portfolio(conn) -> None:
+def _wipe_portfolio(conn, today: date) -> None:
     for sql in (
         "DELETE FROM medical_visits WHERE id LIKE '%-port-%' OR patient_id LIKE 'p-port-%'",
         "DELETE FROM appointments WHERE id LIKE 'a-port-%' OR patient_id LIKE 'p-port-%'",
         "DELETE FROM patients WHERE id LIKE 'p-port-%'",
-        "DELETE FROM ml_features_daily WHERE day >= date('now', '-120 days')",
     ):
-        try:
-            conn.execute(sql)
-        except Exception:
-            # SQLite date() may fail on some drivers — fallback handled later
-            pass
-
-
-def _wipe_portfolio_fallback(conn, today: date) -> None:
-    """Nettoyage ml_features sans fonction date() SQL."""
+        conn.execute(sql)
+    # Jours stockés en texte ISO : la comparaison marche sur SQLite et PostgreSQL.
     cutoff = (today - timedelta(days=120)).isoformat()
-    rows = conn.execute("SELECT day FROM ml_features_daily").fetchall()
-    for row in rows:
-        day = str(row["day"])[:10]
-        if day >= cutoff:
-            conn.execute("DELETE FROM ml_features_daily WHERE day=?", (day,))
+    conn.execute("DELETE FROM ml_features_daily WHERE day >= ?", (cutoff,))
 
 
 def seed_patients(conn, today: date, count: int = 80) -> int:
@@ -359,8 +347,7 @@ def main() -> None:
 
     today = date.today()
     conn = connect()
-    _wipe_portfolio(conn)
-    _wipe_portfolio_fallback(conn, today)
+    _wipe_portfolio(conn, today)
 
     created = {
         "doctors": seed_extra_doctors(conn),

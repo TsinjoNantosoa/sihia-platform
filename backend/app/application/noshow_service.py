@@ -202,6 +202,7 @@ class NoShowRiskService:
                 "code": "history",
                 "weight": hist_w,
                 "label": f"Historique patient ({past_noshow}/{past_total} absences)",
+                "params": {"missed": past_noshow, "total": past_total},
             }
         )
 
@@ -212,6 +213,7 @@ class NoShowRiskService:
                 "code": "facility_baseline",
                 "weight": base_w,
                 "label": f"Taux établissement ({round(facility_rate * 100)}%)",
+                "params": {"rate": round(facility_rate * 100)},
             }
         )
 
@@ -231,6 +233,7 @@ class NoShowRiskService:
                     "code": "reminder_sent",
                     "weight": -0.05,
                     "label": f"{reminder_count} rappel(s) déjà envoyé(s)",
+                    "params": {"count": reminder_count},
                 }
             )
             score -= 0.05

@@ -55,7 +55,7 @@ export function MlForecastMeta({
       <div className="grid gap-3 border-b border-border px-5 py-3 sm:grid-cols-2 lg:grid-cols-4">
         <MetaItem
           label={t("ml.meta.model")}
-          value={formatMlModelLabel(data.model)}
+          value={formatMlModelLabel(data.model, t)}
           hint={data.model_version}
           icon={<LineChart className="size-3.5" aria-hidden />}
         />
@@ -89,7 +89,7 @@ export function MlForecastMeta({
           <LineChart className="size-3" aria-hidden />
           {t("ml.meta.model")}
         </div>
-        <div className="font-semibold text-foreground">{formatMlModelLabel(data.model)}</div>
+        <div className="font-semibold text-foreground">{formatMlModelLabel(data.model, t)}</div>
         <div className="mt-0.5 text-[10px]" title={data.model_version}>
           {t("ml.meta.version")} {data.model_version}
         </div>

@@ -46,26 +46,18 @@ export const Route = createFileRoute("/_app/rbac")({
 const ROLES = [
   {
     id: "admin",
-    name: "Administrateur",
-    desc: "Accès complet au système",
     perms: ["users:*", "data:*", "config:*"],
   },
   {
     id: "manager",
-    name: "Manager",
-    desc: "Vue analytique et opérationnelle",
     perms: ["analytics:read", "patients:read", "appointments:read"],
   },
   {
     id: "doctor",
-    name: "Médecin",
-    desc: "Accès dossiers patients et planning",
     perms: ["patients:read", "patients:update", "appointments:*"],
   },
   {
     id: "staff",
-    name: "Staff d'accueil",
-    desc: "Prise de RDV et accueil",
     perms: ["patients:read", "appointments:create"],
   },
 ] as const;
@@ -205,9 +197,9 @@ function RbacPage() {
           >
             <div className="flex items-center gap-2">
               <ShieldCheck className="size-4 text-primary" />
-              <h3 className="text-sm font-semibold">{r.name}</h3>
+              <h3 className="text-sm font-semibold">{t(`rbac.role.${r.id}.name`)}</h3>
             </div>
-            <p className="mt-1 text-xs text-muted-foreground">{r.desc}</p>
+            <p className="mt-1 text-xs text-muted-foreground">{t(`rbac.role.${r.id}.desc`)}</p>
             <div className="mt-3 flex flex-wrap gap-1">
               {r.perms.map((p) => (
                 <code key={p} className="rounded bg-muted px-1.5 py-0.5 font-mono text-[10px]">
@@ -509,7 +501,7 @@ function UserFormDialog({
           </div>
           <DialogFooter>
             <Button type="button" variant="outline" onClick={onClose}>
-              Annuler
+              {t("common.cancel")}
             </Button>
             <Button type="submit" disabled={isPending}>
               {submitLabel}

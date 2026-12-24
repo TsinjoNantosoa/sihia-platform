@@ -8,7 +8,8 @@ import { EmptyState, LoadingState } from "@/components/shared/States";
 import { notificationsService } from "@/lib/api/services";
 import type { NotificationItem } from "@/lib/api/types";
 import { requireRoutePermission } from "@/lib/auth/routeGuard";
-import { getAlertDestination } from "@/lib/notifications/alertActions";
+import { getAlertDestination, getAlertText } from "@/lib/notifications/alertActions";
+import type { TranslateFn } from "@/lib/i18n/serverText";
 import { useT } from "@/lib/i18n/store";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
@@ -175,9 +176,10 @@ function NotificationRow({
 }: {
   item: NotificationItem;
   onOpen: () => void;
-  t: (k: string) => string;
+  t: TranslateFn;
 }) {
-  const destination = getAlertDestination(item);
+  const destination = getAlertDestination(item, t);
+  const text = getAlertText(item, t);
   const when = (() => {
     try {
       return format(parseISO(item.createdAt), "dd/MM/yyyy HH:mm");
@@ -203,7 +205,7 @@ function NotificationRow({
           <p
             className={cn("text-sm font-semibold", item.level === "critical" && "text-destructive")}
           >
-            {item.title}
+            {text.title}
           </p>
           {!item.read ? (
             <span className="rounded-full bg-primary/15 px-2 py-0.5 text-[10px] font-semibold text-primary">
@@ -211,9 +213,9 @@ function NotificationRow({
             </span>
           ) : null}
         </div>
-        <p className="mt-0.5 text-xs text-muted-foreground">{item.description}</p>
+        <p className="mt-0.5 text-xs text-muted-foreground">{text.description}</p>
         <div className="mt-2 flex flex-wrap gap-2 text-[10px] uppercase tracking-wide text-muted-foreground">
-          <span>{item.area}</span>
+          <span>{text.area}</span>
           <span aria-hidden>·</span>
           <span className="normal-case tracking-normal">{when}</span>
           {destination ? (

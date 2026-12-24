@@ -7,9 +7,10 @@ import { SuggestionIcon } from "../lib/suggestionIcons";
 type Props = {
   suggestions: Reply[];
   onSelect: (label: string) => void;
+  language?: "fr" | "en";
 };
 
-export default function DynamicSuggestions({ suggestions, onSelect }: Props) {
+export default function DynamicSuggestions({ suggestions, onSelect, language = "fr" }: Props) {
   if (!suggestions || suggestions.length === 0) return null;
 
   return (
@@ -22,7 +23,7 @@ export default function DynamicSuggestions({ suggestions, onSelect }: Props) {
     >
       <div className="suggestion-header">
         <Lightbulb className="size-3.5" aria-hidden />
-        Vous pourriez aussi aimer :
+        {language === "fr" ? "Vous pourriez aussi aimer :" : "You may also like:"}
       </div>
       <div className="suggestion-list">
         {suggestions.map((s, i) => (

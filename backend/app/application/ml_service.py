@@ -142,6 +142,7 @@ def _insufficient_response(
     daily: list[tuple[date, int]],
     horizon: int,
     recommendation: str,
+    recommendation_code: str,
 ) -> dict[str, Any]:
     today = _utc_now().date()
     history = [item for item in daily if item[0] <= today][-min(7, len(daily)) :]
@@ -155,6 +156,7 @@ def _insufficient_response(
         "confidence": None,
         "peak": None,
         "recommendation": recommendation,
+        "recommendationCode": recommendation_code,
         "source": ml_data_source(),
         "historyDays": stats["calendar_days"],
         "engine": "unavailable",
@@ -231,17 +233,18 @@ class MlForecastService:
         daily: list[tuple[date, int]],
         horizon: int,
         recommendation: str,
+        recommendation_code: str,
     ) -> dict[str, Any]:
         stats = _series_stats(daily)
         if not _has_sufficient_forecast_data(stats):
-            return _insufficient_response(daily, horizon, recommendation)
+            return _insufficient_response(daily, horizon, recommendation, recommendation_code)
 
         today = _utc_now().date()
         history = [item for item in daily if item[0] <= today][-min(7, len(daily)) :]
 
         forecast_values, model_name, confidence = _forecast_from_daily(daily, horizon)
         if not forecast_values or confidence is None:
-            return _insufficient_response(daily, horizon, recommendation)
+            return _insufficient_response(daily, horizon, recommendation, recommendation_code)
 
         points: list[dict] = []
         for d, count in history:
@@ -274,6 +277,7 @@ class MlForecastService:
             "confidence": round(confidence, 2),
             "peak": {"date": peak_date, "value": peak_value} if peak_date and peak_value is not None else None,
             "recommendation": recommendation,
+            "recommendationCode": recommendation_code,
             "source": ml_data_source(),
             "historyDays": stats["calendar_days"],
             "engine": "prophet" if model_name == "prophet" else "linear",
@@ -289,6 +293,7 @@ class MlForecastService:
             daily,
             horizon=7,
             recommendation="Renforcer l'effectif sur les jours de pic prévus (données RDV réelles).",
+            recommendation_code="reinforcePeakDays",
         )
 
     def predict_30d(self) -> dict[str, Any]:
@@ -297,6 +302,7 @@ class MlForecastService:
             daily,
             horizon=30,
             recommendation="Prévoir un renforcement progressif des effectifs sur les semaines à forte affluence.",
+            recommendation_code="progressiveStaffing",
         )
         if body.get("status") == "ok":
             stats = body.get("stats") or {}

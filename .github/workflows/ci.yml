@@ -27,7 +27,9 @@ jobs:
       - run: npm ci
       - run: pip install pip-audit
         working-directory: .
-      - run: pip-audit -r backend/requirements.txt
+      # CVE-2026-137940 (Pillow, ImageMath) : aucune version corrigée, fonction non utilisée ici.
+      # Retirer l'exception dès qu'une version corrigée de Pillow est publiée.
+      - run: pip-audit -r backend/requirements.txt --ignore-vuln CVE-2026-137940
         working-directory: .
       - run: npm audit --omit=dev --audit-level=moderate
 
@@ -79,6 +81,10 @@ jobs:
       - run: alembic upgrade head
         env:
           DATABASE_URL: postgresql+pg8000://sihia:sihia@localhost:5432/sihia_test
+      # Deux passages : les scripts de démonstration doivent rester relançables.
+      - run: python scripts/seed_portfolio.py && python scripts/seed_portfolio.py
+        env:
+          DATABASE_URL: postgresql://sihia:sihia@localhost:5432/sihia_test
       - run: python -m pytest tests/test_hardening.py tests/test_auth_security.py -q
         env:
           DATABASE_URL: postgresql+pg8000://sihia:sihia@localhost:5432/sihia_test
@@ -131,5 +137,3 @@ jobs:
         env:
           CI: "true"
           JWT_SECRET: ci-test-secret-minimum-32-characters-long
-          CORS_ORIGINS: http://localhost:8080,http://127.0.0.1:8080
-          PLAYWRIGHT_BASE_URL: http://localhost:8080
