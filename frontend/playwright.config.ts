@@ -28,6 +28,8 @@ export default defineConfig({
       timeout: 120_000,
       env: {
         JWT_SECRET: process.env.JWT_SECRET ?? "ci-test-secret-minimum-32-characters-long",
+        // Les tests se connectent avec les comptes de démonstration.
+        SEED_DEMO_DATA: process.env.SEED_DEMO_DATA ?? "true",
         CORS_ORIGINS: "http://localhost:5174,http://127.0.0.1:5174",
       },
     },

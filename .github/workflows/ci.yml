@@ -135,5 +135,3 @@ jobs:
         env:
           CI: "true"
           JWT_SECRET: ci-test-secret-minimum-32-characters-long
-          CORS_ORIGINS: http://localhost:8080,http://127.0.0.1:8080
-          PLAYWRIGHT_BASE_URL: http://localhost:8080

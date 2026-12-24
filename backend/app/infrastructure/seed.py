@@ -17,6 +17,12 @@ _DEMO_ACCOUNTS = [
     ("u-staff", "Accueil SIH", "staff@sihia.health", "staff123", "staff"),
 ]
 
+# Jean Martin est l'appelant de l'appel Voice de démonstration (même téléphone).
+_DEMO_PATIENTS = [
+    ("p-test", "PT-DEMO01", "Demo", "Patient", "1990-01-01", "M", "+212600000099", "demo.patient@sihia.health", "O+"),
+    ("p-demo-martin", "PT-DEMO02", "Jean", "Martin", "1978-05-14", "M", "+212600111222", "jean.martin@sihia.health", "A+"),
+]
+
 
 def is_legacy_plaintext_password(stored: str) -> bool:
     """Détecte un mot de passe stocké en clair (hors formats hash connus)."""
@@ -120,8 +126,9 @@ def seed_demo_data() -> None:
 def _seed_demo_clinical_data(conn) -> None:
     from datetime import date, timedelta
 
-    row = conn.execute("SELECT id FROM patients WHERE id=?", ("p-test",)).fetchone()
-    if not row:
+    for patient_id, record, first, last, dob, gender, phone, email, blood in _DEMO_PATIENTS:
+        if conn.execute("SELECT id FROM patients WHERE id=?", (patient_id,)).fetchone():
+            continue
         conn.execute(
             """
             INSERT INTO patients (
@@ -129,22 +136,7 @@ def _seed_demo_clinical_data(conn) -> None:
                 address, blood_type, allergies, insurance, status, last_visit
             ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)
             """,
-            (
-                "p-test",
-                "PT-DEMO01",
-                "Demo",
-                "Patient",
-                "1990-01-01",
-                "M",
-                "+212600000099",
-                "demo.patient@sihia.health",
-                "Casablanca",
-                "O+",
-                "[]",
-                None,
-                "active",
-                None,
-            ),
+            (patient_id, record, first, last, dob, gender, phone, email, "Casablanca", blood, "[]", None, "active", None),
         )
 
     existing = conn.execute("SELECT COUNT(*) AS c FROM appointments").fetchone()["c"]
@@ -212,7 +204,7 @@ def _seed_voice_demo() -> None:
             "inbound",
             "+212600111222",
             "+212600000000",
-            None,
+            "p-demo-martin",
             now,
             now,
             now,

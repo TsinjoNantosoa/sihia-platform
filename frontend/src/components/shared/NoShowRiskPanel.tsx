@@ -89,9 +89,7 @@ export function NoShowRiskPanel() {
               }`}
             >
               {level === "all" ? t("prediction.noshow.filterAll") : riskLabel(t, level)}
-              {level !== "all" ? (
-                <span className="ml-1 opacity-80">({data.summary[level]})</span>
-              ) : null}
+              {level !== "all" ? <span className="ml-1">({data.summary[level]})</span> : null}
             </button>
           ))}
         </div>
