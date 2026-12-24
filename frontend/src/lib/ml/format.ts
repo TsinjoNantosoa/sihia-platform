@@ -2,9 +2,9 @@ import type { MlForecastResponse, MlMetricsResponse } from "@/lib/api/types";
 
 export const ML_UNAVAILABLE = "—";
 
-export function formatMlModelLabel(model: string): string {
+export function formatMlModelLabel(model: string, t?: (key: string) => string): string {
   if (model === "prophet") return "Prophet";
-  if (model === "linear-sqlite") return "Régression linéaire";
+  if (model === "linear-sqlite") return t ? t("prediction.modelLinear") : "Régression linéaire";
   return model;
 }
 
@@ -30,7 +30,9 @@ export function formatMlConfidenceLevel(
   return t("ml.meta.confidenceLow");
 }
 
-export function hasMeaningfulMetrics(data: MlMetricsResponse): boolean {
+export function hasMeaningfulMetrics(
+  data: MlMetricsResponse,
+): data is MlMetricsResponse & { mae: number; mape: number } {
   if (data.status === "insufficient_data") return false;
   if (data.mae === null || data.mape === null) return false;
   if (data.samples <= 0) return false;

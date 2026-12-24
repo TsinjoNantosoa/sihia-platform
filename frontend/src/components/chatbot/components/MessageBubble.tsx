@@ -21,8 +21,8 @@ type ChatSource = {
   excerpt?: string;
 };
 
-function getTime() {
-  return new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+function getTime(language: "fr" | "en") {
+  return new Date().toLocaleTimeString(language, { hour: "2-digit", minute: "2-digit" });
 }
 
 function forceLinksToOpenInNewTab(html: string): string {
@@ -49,11 +49,13 @@ export default function MessageBubble({
   message,
   index = 0,
   onSpeak,
+  language = "fr",
 }: {
   message: Message;
   index?: number;
   isPinned?: boolean;
   onSpeak?: (html: string) => Promise<void>;
+  language?: "fr" | "en";
 }) {
   const [feedback, setFeedback] = useState<"like" | "dislike" | null>(null);
   const [isSpeaking, setIsSpeaking] = useState(false);
@@ -62,14 +64,24 @@ export default function MessageBubble({
   const [details, setDetails] = useState("");
   const [feedbackSubmitted, setFeedbackSubmitted] = useState(false);
 
-  const dislikeReasons = [
-    "Incorrect ou incomplet",
-    "Ne correspond pas à ma demande",
-    "Lenteur ou bugs",
-    "Style ou ton",
-    "Problème de sécurité ou juridique",
-    "Autre",
-  ];
+  const isFr = language === "fr";
+  const dislikeReasons = isFr
+    ? [
+        "Incorrect ou incomplet",
+        "Ne correspond pas à ma demande",
+        "Lenteur ou bugs",
+        "Style ou ton",
+        "Problème de sécurité ou juridique",
+        "Autre",
+      ]
+    : [
+        "Incorrect or incomplete",
+        "Does not match my request",
+        "Slow or buggy",
+        "Style or tone",
+        "Safety or legal issue",
+        "Other",
+      ];
 
   const messageHtml = useMemo(() => forceLinksToOpenInNewTab(message.html), [message.html]);
 
@@ -151,7 +163,7 @@ export default function MessageBubble({
           dangerouslySetInnerHTML={{ __html: messageHtml }}
           onClick={handleMessageLinksOpenInNewTab}
         />
-        <span className="msg-time">{getTime()}</span>
+        <span className="msg-time">{getTime(language)}</span>
         {message.sources && message.sources.length > 0 && (
           <div className="message-sources">
             <small>Source</small>
@@ -170,15 +182,18 @@ export default function MessageBubble({
           </div>
         )}
         {message.role === "bot" && message.id !== "b-init" && (
-          <div className="message-feedback" aria-label="Feedback sur la réponse">
+          <div
+            className="message-feedback"
+            aria-label={isFr ? "Feedback sur la réponse" : "Answer feedback"}
+          >
             {onSpeak && (
               <button
                 type="button"
                 className={`feedback-btn ${isSpeaking ? "active" : ""}`}
                 onClick={() => void handleSpeak()}
                 disabled={isSpeaking}
-                title="Écouter la réponse"
-                aria-label="Écouter la réponse"
+                title={isFr ? "Écouter la réponse" : "Listen to the answer"}
+                aria-label={isFr ? "Écouter la réponse" : "Listen to the answer"}
               >
                 <Volume2 className="size-3.5" aria-hidden />
               </button>
@@ -189,7 +204,7 @@ export default function MessageBubble({
                 className={`feedback-btn ${feedback === "like" ? "active like" : ""}`}
                 onClick={handleLike}
                 aria-pressed={feedback === "like"}
-                title="Réponse utile"
+                title={isFr ? "Réponse utile" : "Helpful answer"}
               >
                 <ThumbsUp className="size-3.5" aria-hidden />
               </button>
@@ -200,7 +215,7 @@ export default function MessageBubble({
                 className={`feedback-btn ${feedback === "dislike" ? "active dislike" : ""}`}
                 onClick={handleDislike}
                 aria-pressed={feedback === "dislike"}
-                title="Réponse non utile"
+                title={isFr ? "Réponse non utile" : "Unhelpful answer"}
               >
                 <ThumbsDown className="size-3.5" aria-hidden />
               </button>
@@ -208,7 +223,7 @@ export default function MessageBubble({
 
             {feedbackSubmitted && (
               <div className="feedback-thanks" aria-live="polite">
-                Merci pour votre retour
+                {isFr ? "Merci pour votre retour" : "Thank you for your feedback"}
               </div>
             )}
           </div>
@@ -219,16 +234,16 @@ export default function MessageBubble({
             className="feedback-modal-overlay"
             role="dialog"
             aria-modal="true"
-            aria-label="Partager le feedback"
+            aria-label={isFr ? "Partager le feedback" : "Share feedback"}
           >
             <div className="feedback-modal">
               <div className="feedback-modal-header">
-                <h3>Partager le feedback</h3>
+                <h3>{isFr ? "Partager le feedback" : "Share feedback"}</h3>
                 <button
                   type="button"
                   className="feedback-modal-close"
                   onClick={() => setShowDislikeModal(false)}
-                  aria-label="Fermer"
+                  aria-label={isFr ? "Fermer" : "Close"}
                 >
                   ×
                 </button>
@@ -250,7 +265,9 @@ export default function MessageBubble({
               <textarea
                 className="feedback-textarea"
                 rows={3}
-                placeholder="Partager des informations (facultatif)"
+                placeholder={
+                  isFr ? "Partager des informations (facultatif)" : "Share details (optional)"
+                }
                 value={details}
                 onChange={(e) => setDetails(e.target.value)}
               />
@@ -262,7 +279,7 @@ export default function MessageBubble({
                   onClick={submitDislikeFeedback}
                   disabled={selectedReason.trim().length === 0 && details.trim().length === 0}
                 >
-                  Envoyer
+                  {isFr ? "Envoyer" : "Send"}
                 </button>
               </div>
             </div>

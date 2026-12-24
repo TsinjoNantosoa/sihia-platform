@@ -685,6 +685,7 @@ export default function ChatWidget({
                     <MessageBubble
                       key={m.id}
                       message={m}
+                      language={language}
                       index={i}
                       isPinned={isPinned}
                       onSpeak={m.role === "bot" && m.id !== "b-init" ? speakBotReply : undefined}
@@ -772,6 +773,7 @@ export default function ChatWidget({
                   <DynamicSuggestions
                     suggestions={dynamicSuggestions}
 
+                    language={language}
                     onSelect={(label) => {
                       setDynamicSuggestions([]);
 
@@ -784,7 +786,7 @@ export default function ChatWidget({
               </div>
             )}
 
-            <Rating onRate={() => {}} />
+            <Rating onRate={() => {}} language={language} />
           </div>
         </motion.div>
       ) : (
@@ -844,7 +846,7 @@ export default function ChatWidget({
                     setShowCallout(false);
                   }}
 
-                  aria-label="Fermer"
+                  aria-label={language === "fr" ? "Fermer" : "Close"}
                 >
                   &times;
                 </button>
@@ -860,7 +862,7 @@ export default function ChatWidget({
               setOpen(true);
             }}
 
-            aria-label="Ouvrir le chat"
+            aria-label={language === "fr" ? "Ouvrir le chat" : "Open chat"}
           >
             <div className="chat-fab-pulse"></div>
 

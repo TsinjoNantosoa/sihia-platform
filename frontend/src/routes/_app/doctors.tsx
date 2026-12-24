@@ -4,6 +4,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Stethoscope, Phone, Mail, Star, Pencil } from "lucide-react";
 import { toast } from "sonner";
 import { useT } from "@/lib/i18n/store";
+import { translateServerText } from "@/lib/i18n/serverText";
 import { requireRoutePermission } from "@/lib/auth/routeGuard";
 import { PageHeader } from "@/components/shared/PageHeader";
 import { StatusBadge } from "@/components/shared/StatusBadge";
@@ -97,7 +98,7 @@ function DoctorsPage() {
                       className="inline-flex items-center gap-1 rounded-md border border-border px-2 py-1 text-[10px] font-medium hover:bg-muted"
                     >
                       <Pencil className="size-3" />
-                      Planning
+                      {t("doctors.edit")}
                     </button>
                   </PermissionGuard>
                 </div>
@@ -133,7 +134,9 @@ function DoctorsPage() {
                       }`}
                       title={s.slots.join(", ")}
                     >
-                      <span className="font-semibold">{s.day}</span>
+                      <span className="font-semibold">
+                        {translateServerText(t, `days.short.${s.day}`, s.day)}
+                      </span>
                       <span className="font-mono">{s.slots.length}</span>
                     </div>
                   ))}
@@ -175,6 +178,7 @@ function EditDoctorDialog({
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
+  const t = useT();
   const qc = useQueryClient();
   const [availability, setAvailability] = useState(doctor.availability);
   const [activeDays, setActiveDays] = useState<Record<string, boolean>>(() =>
@@ -192,10 +196,10 @@ function EditDoctorDialog({
       }),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["doctors"] });
-      toast.success("Planning médecin mis à jour");
+      toast.success(t("doctors.edit.saved"));
       onOpenChange(false);
     },
-    onError: () => toast.error("Échec de la mise à jour"),
+    onError: () => toast.error(t("common.updateFailed")),
   });
 
   return (
@@ -205,23 +209,23 @@ function EditDoctorDialog({
           <DialogTitle>
             Dr. {doctor.firstName} {doctor.lastName}
           </DialogTitle>
-          <DialogDescription>Disponibilité et jours de consultation</DialogDescription>
+          <DialogDescription>{t("doctors.edit.desc")}</DialogDescription>
         </DialogHeader>
         <div className="flex flex-col gap-4 py-2">
           <label className="flex flex-col gap-1 text-xs font-medium">
-            Disponibilité
+            {t("doctors.col.availability")}
             <select
               value={availability}
               onChange={(e) => setAvailability(e.target.value as Doctor["availability"])}
               className="rounded-lg border border-border px-3 py-2 text-sm"
             >
-              <option value="available">Disponible</option>
-              <option value="busy">Occupé</option>
-              <option value="off">Absent</option>
+              <option value="available">{t("doctors.availability.available")}</option>
+              <option value="busy">{t("doctors.availability.busy")}</option>
+              <option value="off">{t("doctors.availability.off")}</option>
             </select>
           </label>
           <div className="flex flex-col gap-2">
-            <span className="text-xs font-medium">Jours actifs (créneaux 09h, 11h, 14h)</span>
+            <span className="text-xs font-medium">{t("doctors.edit.activeDays")}</span>
             <div className="grid grid-cols-4 gap-2 sm:grid-cols-7">
               {WEEK_DAYS.map((day) => (
                 <label
@@ -240,7 +244,7 @@ function EditDoctorDialog({
                       setActiveDays((prev) => ({ ...prev, [day]: e.target.checked }))
                     }
                   />
-                  <span className="font-semibold">{day}</span>
+                  <span className="font-semibold">{t(`days.short.${day}`)}</span>
                 </label>
               ))}
             </div>
@@ -248,10 +252,10 @@ function EditDoctorDialog({
         </div>
         <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)}>
-            Annuler
+            {t("common.cancel")}
           </Button>
           <Button onClick={() => updateMut.mutate()} disabled={updateMut.isPending}>
-            {updateMut.isPending ? "Enregistrement…" : "Enregistrer"}
+            {updateMut.isPending ? t("common.saving") : t("common.save")}
           </Button>
         </DialogFooter>
       </DialogContent>

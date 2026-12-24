@@ -13,7 +13,7 @@ import {
   CartesianGrid,
 } from "recharts";
 import { Download, FileText, FileSpreadsheet, Table } from "lucide-react";
-import { useT } from "@/lib/i18n/store";
+import { useI18n, useT } from "@/lib/i18n/store";
 import { PageHeader } from "@/components/shared/PageHeader";
 import { KpiCard } from "@/components/shared/KpiCard";
 import { LoadingState } from "@/components/shared/States";
@@ -50,13 +50,26 @@ function exportCsv(filename: string, rows: Array<{ label: string; value: number 
   URL.revokeObjectURL(url);
 }
 
+/** « 2026-08 » → « août », « Aug »… */
+function formatMonth(month: string, locale: string): string {
+  return new Date(`${month}-01T00:00:00Z`).toLocaleDateString(locale, {
+    month: "short",
+    timeZone: "UTC",
+  });
+}
+
 function AnalyticsPage() {
   const t = useT();
+  const locale = useI18n((s) => s.locale);
   const [period, setPeriod] = useState<Period>("6m");
   const revenue = useQuery({
     queryKey: ["revenue", period],
     queryFn: () => analyticsService.monthlyRevenue(period),
   });
+  const revenueRows = (revenue.data ?? []).map(({ month, ...row }) => ({
+    ...row,
+    label: month ? formatMonth(month, locale) : row.label,
+  }));
   const admissions = useQuery({ queryKey: ["adm"], queryFn: analyticsService.admissionsByDept });
   const satisfaction = useQuery({ queryKey: ["sat"], queryFn: analyticsService.satisfaction });
 
@@ -79,7 +92,7 @@ function AnalyticsPage() {
                       : "text-muted-foreground hover:text-foreground"
                   }`}
                 >
-                  {p === "3m" ? "3 mois" : p === "6m" ? "6 mois" : "12 mois"}
+                  {t(`period.${p}`)}
                 </button>
               ))}
             </div>
@@ -91,7 +104,7 @@ function AnalyticsPage() {
                   className="inline-flex items-center gap-2 rounded-lg border border-border bg-card px-3 py-2 text-sm font-medium hover:bg-muted disabled:opacity-50"
                 >
                   <Download className="size-4" />
-                  Export
+                  {t("common.export")}
                 </button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end">
@@ -101,9 +114,7 @@ function AnalyticsPage() {
                 <DropdownMenuItem onClick={() => analyticsService.exportExcel(period)}>
                   <FileSpreadsheet className="mr-2 size-4" /> Excel
                 </DropdownMenuItem>
-                <DropdownMenuItem
-                  onClick={() => revenue.data && exportCsv(`revenus-${period}.csv`, revenue.data)}
-                >
+                <DropdownMenuItem onClick={() => exportCsv(`revenus-${period}.csv`, revenueRows)}>
                   <Table className="mr-2 size-4" /> CSV
                 </DropdownMenuItem>
               </DropdownMenuContent>
@@ -113,7 +124,12 @@ function AnalyticsPage() {
       />
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <KpiCard label={t("analytics.avgStay")} value="4.2" unit="jours" hint="−0.3 vs M-1" />
+        <KpiCard
+          label={t("analytics.avgStay")}
+          value="4.2"
+          unit={t("ml.meta.days")}
+          hint={t("analytics.vsPrevMonth", { delta: "−0.3" })}
+        />
         <KpiCard
           label={t("analytics.satisfaction")}
           value="92"
@@ -131,17 +147,12 @@ function AnalyticsPage() {
       </div>
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        <ChartCard
-          title={`${t("analytics.revenue")} (${period === "3m" ? "3 mois" : period === "6m" ? "6 mois" : "12 mois"})`}
-        >
+        <ChartCard title={`${t("analytics.revenue")} (${t(`period.${period}`)})`}>
           {revenue.isLoading ? (
             <LoadingState />
           ) : (
             <ResponsiveContainer width="100%" height={260}>
-              <LineChart
-                data={revenue.data ?? []}
-                margin={{ top: 8, right: 12, left: 0, bottom: 0 }}
-              >
+              <LineChart data={revenueRows} margin={{ top: 8, right: 12, left: 0, bottom: 0 }}>
                 <CartesianGrid
                   strokeDasharray="3 3"
                   stroke="var(--color-border)"
@@ -266,7 +277,7 @@ function AnalyticsPage() {
             </ResponsiveContainer>
           )}
         </ChartCard>
-        <ChartCard title="Répartition par âge">
+        <ChartCard title={t("analytics.byAge")}>
           <ResponsiveContainer width="100%" height={260}>
             <BarChart
               data={[

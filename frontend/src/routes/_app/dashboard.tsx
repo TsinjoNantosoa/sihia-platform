@@ -32,6 +32,9 @@ import { StatusBadge } from "@/components/shared/StatusBadge";
 import { EmptyState, ErrorState } from "@/components/shared/States";
 import { MlForecastMeta } from "@/components/shared/MlForecastMeta";
 import { formatMlConfidence } from "@/lib/ml/format";
+import { lastObservedDate } from "@/lib/ml/today";
+import { translateServerText } from "@/lib/i18n/serverText";
+import { getAlertActionLabel, getAlertText } from "@/lib/notifications/alertActions";
 import {
   alertsService,
   analyticsService,
@@ -283,14 +286,12 @@ function DashboardPage() {
                         labelFormatter={(v) => format(parseISO(String(v)), "dd MMM yyyy")}
                       />
                       <ReferenceLine
-                        x={
-                          prediction.data.points.find((p) => p.actual != null && p.forecast == null)
-                            ?.date
-                        }
+                        x={lastObservedDate(prediction.data.points)}
                         stroke="var(--color-border)"
                         strokeDasharray="4 4"
                         label={{
                           value: t("common.today"),
+                          position: "insideTopRight",
                           fontSize: 10,
                           fill: "var(--color-muted-foreground)",
                         }}
@@ -334,9 +335,14 @@ function DashboardPage() {
                 {prediction.data.recommendation ? (
                   <div className="border-t border-border px-5 py-3 text-xs text-muted-foreground">
                     <span className="font-semibold text-foreground">
-                      {t("dash.predictionRecommendation")} :{" "}
+                      {t("dash.predictionRecommendation")}
+                      {locale === "fr" ? " : " : ": "}
                     </span>
-                    {prediction.data.recommendation}
+                    {translateServerText(
+                      t,
+                      `prediction.recommendation.${prediction.data.recommendationCode}`,
+                      prediction.data.recommendation,
+                    )}
                   </div>
                 ) : null}
               </>
@@ -381,68 +387,71 @@ function DashboardPage() {
                 icon={<CheckCircle2 className="size-5 text-success" />}
               />
             ) : (
-              alerts.data.map((a) => (
-                <div key={a.id} className="flex gap-3 p-4 transition-colors hover:bg-muted/40">
-                  <div
-                    className={`mt-1.5 size-2 shrink-0 rounded-full ${
-                      a.level === "critical"
-                        ? "bg-destructive"
-                        : a.level === "warning"
-                          ? "bg-warning"
-                          : "bg-primary"
-                    }`}
-                    aria-hidden
-                  />
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-center justify-between gap-2">
-                      <span
-                        className={`truncate text-sm font-semibold ${
-                          a.level === "critical" ? "text-destructive" : "text-foreground"
-                        }`}
-                      >
-                        {a.title}
-                      </span>
-                    </div>
-                    <p className="mt-0.5 line-clamp-2 text-xs text-muted-foreground">
-                      {a.description}
-                    </p>
-                    <div className="mt-2 flex flex-wrap items-center gap-2 text-[10px] uppercase tracking-wide text-muted-foreground">
-                      <span>{a.area}</span>
-                      <span aria-hidden>•</span>
-                      <span>
-                        {new Date(a.createdAt).toLocaleTimeString(locale, {
-                          hour: "2-digit",
-                          minute: "2-digit",
-                        })}
-                      </span>
-                      {a.action?.href ? (
-                        <>
-                          <span aria-hidden>•</span>
-                          <a
-                            href={a.action.href}
-                            className="font-semibold normal-case text-primary hover:underline"
-                          >
-                            {a.action.label}
-                          </a>
-                        </>
+              alerts.data.map((a) => {
+                const text = getAlertText(a, t);
+                return (
+                  <div key={a.id} className="flex gap-3 p-4 transition-colors hover:bg-muted/40">
+                    <div
+                      className={`mt-1.5 size-2 shrink-0 rounded-full ${
+                        a.level === "critical"
+                          ? "bg-destructive"
+                          : a.level === "warning"
+                            ? "bg-warning"
+                            : "bg-primary"
+                      }`}
+                      aria-hidden
+                    />
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center justify-between gap-2">
+                        <span
+                          className={`truncate text-sm font-semibold ${
+                            a.level === "critical" ? "text-destructive" : "text-foreground"
+                          }`}
+                        >
+                          {text.title}
+                        </span>
+                      </div>
+                      <p className="mt-0.5 line-clamp-2 text-xs text-muted-foreground">
+                        {text.description}
+                      </p>
+                      <div className="mt-2 flex flex-wrap items-center gap-2 text-[10px] uppercase tracking-wide text-muted-foreground">
+                        <span>{text.area}</span>
+                        <span aria-hidden>•</span>
+                        <span>
+                          {new Date(a.createdAt).toLocaleTimeString(locale, {
+                            hour: "2-digit",
+                            minute: "2-digit",
+                          })}
+                        </span>
+                        {a.action?.href ? (
+                          <>
+                            <span aria-hidden>•</span>
+                            <a
+                              href={a.action.href}
+                              className="font-semibold normal-case text-primary hover:underline"
+                            >
+                              {getAlertActionLabel(a.action, t)}
+                            </a>
+                          </>
+                        ) : null}
+                      </div>
+                      {a.suggestedActions && a.suggestedActions.length > 1 ? (
+                        <div className="mt-2 flex flex-wrap gap-1.5">
+                          {a.suggestedActions.slice(0, 3).map((sa) => (
+                            <a
+                              key={`${a.id}-${sa.href}-${sa.label}`}
+                              href={sa.href}
+                              className="rounded-md border border-border bg-card px-2 py-0.5 text-[10px] font-medium text-foreground hover:bg-muted"
+                            >
+                              {getAlertActionLabel(sa, t)}
+                            </a>
+                          ))}
+                        </div>
                       ) : null}
                     </div>
-                    {a.suggestedActions && a.suggestedActions.length > 1 ? (
-                      <div className="mt-2 flex flex-wrap gap-1.5">
-                        {a.suggestedActions.slice(0, 3).map((sa) => (
-                          <a
-                            key={`${a.id}-${sa.href}-${sa.label}`}
-                            href={sa.href}
-                            className="rounded-md border border-border bg-card px-2 py-0.5 text-[10px] font-medium text-foreground hover:bg-muted"
-                          >
-                            {sa.label}
-                          </a>
-                        ))}
-                      </div>
-                    ) : null}
                   </div>
-                </div>
-              ))
+                );
+              })
             )}
           </div>
         </div>

@@ -8,6 +8,7 @@ import { LoadingState, EmptyState } from "@/components/shared/States";
 import { appointmentsService, mlService } from "@/lib/api/services";
 import type { NoShowRiskItem, NoShowRiskLevel } from "@/lib/api/types";
 import { useT } from "@/lib/i18n/store";
+import { translateServerText, type TranslateFn } from "@/lib/i18n/serverText";
 import { formatNoshowPercent, noshowRiskBadgeClass } from "@/lib/ml/noshowFormat";
 import { DisclaimerNote } from "@/components/shared/DisclaimerNote";
 
@@ -136,7 +137,7 @@ export function NoShowRiskPanel() {
       )}
 
       <DisclaimerNote className="border-t border-border px-5 py-3">
-        {data.disclaimer || t("prediction.noshow.disclaimer")}
+        {t("prediction.noshow.disclaimer")}
       </DisclaimerNote>
     </section>
   );
@@ -174,7 +175,7 @@ function NoShowRow({
   item: NoShowRiskItem;
   reminding: boolean;
   onRemind: () => void;
-  t: (k: string) => string;
+  t: TranslateFn;
 }) {
   const when = (() => {
     try {
@@ -212,7 +213,7 @@ function NoShowRow({
               key={`${item.appointmentId}-${f.code}`}
               className="rounded-md bg-muted/50 px-2 py-0.5 text-[10px] text-muted-foreground"
             >
-              {f.label}
+              {translateServerText(t, `prediction.noshow.factor.${f.code}`, f.label, f.params)}
             </li>
           ))}
         </ul>

@@ -186,8 +186,9 @@ type ApiStatus = "ok" | "degraded" | "down" | "checking";
 
 function ApiHealthIndicator() {
   const t = useT();
+  const locale = useI18n((s) => s.locale);
   const [status, setStatus] = useState<ApiStatus>("checking");
-  const [lastChecked, setLastChecked] = useState<string>("");
+  const [lastChecked, setLastChecked] = useState<Date | null>(null);
 
   useEffect(() => {
     const check = async () => {
@@ -199,9 +200,7 @@ function ApiHealthIndicator() {
       } catch {
         setStatus("down");
       }
-      setLastChecked(
-        new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }),
-      );
+      setLastChecked(new Date());
     };
 
     check();
@@ -227,7 +226,13 @@ function ApiHealthIndicator() {
       className="flex items-center gap-2"
       role="status"
       aria-live="polite"
-      title={lastChecked ? `Vérifié à ${lastChecked}` : undefined}
+      title={
+        lastChecked
+          ? t("a11y.lastChecked", {
+              time: lastChecked.toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit" }),
+            })
+          : undefined
+      }
     >
       {status === "down" ? (
         <WifiOff className="size-3.5 text-destructive" aria-hidden />

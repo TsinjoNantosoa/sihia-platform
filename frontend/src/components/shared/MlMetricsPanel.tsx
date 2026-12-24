@@ -35,7 +35,7 @@ export function MlMetricsPanel({ data }: MlMetricsPanelProps) {
         </div>
       </div>
 
-      {hasMeaningfulMetrics(data) ? (
+      {!hasMeaningfulMetrics(data) ? (
         <p className="text-sm text-muted-foreground">{t("ml.metrics.insufficient")}</p>
       ) : (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -67,7 +67,7 @@ export function MlMetricsPanel({ data }: MlMetricsPanelProps) {
             <div className="mb-1 text-[10px] uppercase tracking-wide text-muted-foreground">
               {t("ml.metrics.model")}
             </div>
-            <div className="text-sm font-semibold">{formatMlModelLabel(data.model)}</div>
+            <div className="text-sm font-semibold">{formatMlModelLabel(data.model, t)}</div>
             <div className="mt-1 text-xs text-muted-foreground">{data.model_version}</div>
           </div>
           <div className="rounded-xl border border-border bg-muted/20 p-4">

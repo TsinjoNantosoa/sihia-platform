@@ -1154,7 +1154,7 @@ function NewAppointmentDialog({
     mutationFn: appointmentsService.create,
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["appts"] });
-      toast.success("Rendez-vous créé");
+      toast.success(t("appts.created"));
       onOpenChange(false);
       setConflict(false);
     },
@@ -1187,7 +1187,7 @@ function NewAppointmentDialog({
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>{t("appts.new")}</DialogTitle>
-          <DialogDescription>Planifier une consultation</DialogDescription>
+          <DialogDescription>{t("appts.new.desc")}</DialogDescription>
         </DialogHeader>
         <div className="grid grid-cols-1 gap-4 py-2 sm:grid-cols-2">
           <div className="sm:col-span-2 flex flex-col gap-1.5">
@@ -1197,7 +1197,7 @@ function NewAppointmentDialog({
               onChange={(e) => setForm((f) => ({ ...f, patientId: e.target.value }))}
               className="rounded-lg border border-border bg-background px-3 py-2 text-sm"
             >
-              <option value="">— Choisir —</option>
+              <option value="">{t("common.select")}</option>
               {patients?.slice(0, 30).map((p: Patient) => (
                 <option key={p.id} value={p.id}>
                   {p.firstName} {p.lastName}
@@ -1212,7 +1212,7 @@ function NewAppointmentDialog({
               onChange={(e) => setForm((f) => ({ ...f, doctorId: e.target.value }))}
               className="rounded-lg border border-border bg-background px-3 py-2 text-sm"
             >
-              <option value="">— Choisir —</option>
+              <option value="">{t("common.select")}</option>
               {doctors?.map((d: Doctor) => (
                 <option key={d.id} value={d.id}>
                   Dr. {d.firstName} {d.lastName} — {d.specialty}
@@ -1221,7 +1221,7 @@ function NewAppointmentDialog({
             </select>
           </div>
           <div className="flex flex-col gap-1.5">
-            <label className="text-xs font-medium">Date</label>
+            <label className="text-xs font-medium">{t("appts.new.date")}</label>
             <input
               type="date"
               value={form.date}
@@ -1230,7 +1230,7 @@ function NewAppointmentDialog({
             />
           </div>
           <div className="flex flex-col gap-1.5">
-            <label className="text-xs font-medium">Heure</label>
+            <label className="text-xs font-medium">{t("appts.col.time")}</label>
             <input
               type="time"
               value={form.time}
@@ -1244,7 +1244,7 @@ function NewAppointmentDialog({
               value={form.reason}
               onChange={(e) => setForm((f) => ({ ...f, reason: e.target.value }))}
               className="rounded-lg border border-border bg-background px-3 py-2 text-sm"
-              placeholder="Consultation de routine"
+              placeholder={t("appts.new.reasonPlaceholder")}
             />
           </div>
           {conflict ? (

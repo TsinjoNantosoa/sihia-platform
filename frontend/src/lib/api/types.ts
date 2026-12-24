@@ -107,6 +107,7 @@ export interface Appointment {
 
 export interface KpiPoint {
   label: string;
+  month?: string; // YYYY-MM, pour les séries mensuelles
   value: number;
 }
 
@@ -125,6 +126,7 @@ export interface MlForecastResponse {
   confidence: number;
   peak: { date: string; value: number };
   recommendation: string;
+  recommendationCode?: string;
   source: "sqlite" | "postgresql" | string;
   historyDays: number;
   engine: "prophet" | "linear" | string;
@@ -155,6 +157,7 @@ export interface NoShowRiskFactor {
   code: string;
   weight: number;
   label: string;
+  params?: Record<string, string | number>;
 }
 
 export interface NoShowRiskItem {
@@ -308,6 +311,12 @@ export interface PipelineStatusResponse {
   alerts: string[];
 }
 
+export interface AlertAction {
+  code?: string;
+  href: string;
+  label: string;
+}
+
 export interface Alert {
   id: string;
   level: "critical" | "warning" | "info";
@@ -315,14 +324,10 @@ export interface Alert {
   description: string;
   area: string;
   createdAt: string;
-  action?: {
-    href: string;
-    label: string;
-  };
-  suggestedActions?: Array<{
-    href: string;
-    label: string;
-  }>;
+  /** Valeurs du texte, pour le traduire dans la langue de l'interface. */
+  params?: Record<string, string | number>;
+  action?: AlertAction;
+  suggestedActions?: AlertAction[];
 }
 
 export interface RbacUser {

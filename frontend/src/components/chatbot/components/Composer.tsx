@@ -260,8 +260,8 @@ export default function Composer({
           <motion.button
             className="composer-send-btn"
             onClick={handleSend}
-            aria-label="Envoyer le message"
-            title="Envoyer"
+            aria-label={language === "fr" ? "Envoyer le message" : "Send message"}
+            title={language === "fr" ? "Envoyer" : "Send"}
             type="button"
             disabled={isRecording || isTranscribing}
             whileHover={{ scale: 1.05 }}

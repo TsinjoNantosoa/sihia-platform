@@ -15,7 +15,7 @@ function ForbiddenPage() {
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
       <div className="max-w-md text-center">
         <div className="mb-8 flex justify-center">
-          <Link to="/" aria-label="SIHIA — Accueil">
+          <Link to="/" aria-label={t("common.brandHome")}>
             <SihiaLogo variant="compact" surface="light" decorative />
           </Link>
         </div>
